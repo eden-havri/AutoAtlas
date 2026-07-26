@@ -1,0 +1,52 @@
+{% extends 'web/base.html' %}
+{% load market_format %}
+{% block title %}AutoAtlas{% endblock %}
+{% block content %}
+<section class="intro">
+    <p class="eyebrow">Unified used-car data</p>
+    <h1>One SQLite database, three heterogeneous vehicle datasets.</h1>
+    <p>AutoAtlas cleans and reconciles US auction sales, UK listings and Australian listings into one normalized schema for a small set of SQL-driven analyses.</p>
+</section>
+
+<section class="kpis">
+    <div><span>Records</span><strong>{{ overview.observations|intcomma }}</strong></div>
+    <div><span>Sales</span><strong>{{ overview.sales|intcomma }}</strong></div>
+    <div><span>Listings</span><strong>{{ overview.listings|intcomma }}</strong></div>
+    <div><span>Models</span><strong>{{ overview.models|intcomma }}</strong></div>
+</section>
+
+<section class="panel vehicle-picker">
+    <div>
+        <h2>Analyze a vehicle</h2>
+        <p>Choose a frequently observed model to open valuation, model-year pricing and historical-sale forecasting.</p>
+    </div>
+    <form action="{% url 'web:vehicle' %}" method="get">
+        <select name="vehicle" required>
+            {% for item in model_options %}<option value="{{ item.value }}">{{ item.label }} · {{ item.observations|intcomma }} records</option>{% endfor %}
+        </select>
+        <button>Open</button>
+    </form>
+</section>
+
+<section class="two-col">
+    <article class="panel">
+        <div class="panel-head"><div><h2>Largest manufacturers</h2><p>Integrated record count by normalized manufacturer.</p></div><span class="sql-tag">GROUP BY</span></div>
+        <div class="chart" data-chart="bar" data-source="top-makes" data-label="label" data-value="observations"></div>
+        {{ top_makes|json_script:"top-makes" }}
+    </article>
+    <article class="panel">
+        <div class="panel-head"><div><h2>Price by model year</h2><p>Average normalized USD price across the integrated dataset.</p></div><span class="sql-tag">AVG</span></div>
+        <div class="chart" data-chart="line" data-source="year-curve" data-label="label" data-value="avg_price_usd" data-money="1"></div>
+        {{ year_curve|json_script:"year-curve" }}
+    </article>
+</section>
+
+<section class="panel">
+    <div class="panel-head"><div><h2>Source semantics</h2><p>The three record types remain explicit so asking prices are never silently treated as completed sales.</p></div><a href="{% url 'web:data_management' %}">Details →</a></div>
+    <div class="source-row">
+        {% for source in sources %}
+        <div><strong>{{ source.event_kind }}</strong><span>{{ source.name }}</span><small>{{ source.observations|intcomma }} records · {{ source.country_code }}</small></div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

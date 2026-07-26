@@ -1,0 +1,20 @@
+{% extends 'web/base.html' %}
+{% block title %}Add purchase · AutoAtlas{% endblock %}
+{% block content %}
+<section class="intro compact"><p class="eyebrow">Write path</p><h1>Add a new completed purchase.</h1><p>The input is validated with Pydantic and inserted transactionally with duplicate protection.</p></section>
+{% if errors %}<div class="notice error">{% for error in errors %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
+<form class="panel purchase-form" method="post">
+    {% csrf_token %}
+    <label>Make<input name="make" required value="{{ values.make|default:'' }}" placeholder="Toyota"></label>
+    <label>Model<input name="model" required value="{{ values.model|default:'' }}" placeholder="Corolla"></label>
+    <label>Model year<input type="number" name="model_year" required min="1886" max="2100" value="{{ values.model_year|default:'' }}"></label>
+    <label>Purchase date<input type="date" name="purchase_date" required value="{{ values.purchase_date|default:'' }}"></label>
+    <label>Price<input type="number" name="price" step="0.01" min="0.01" required value="{{ values.price|default:'' }}"></label>
+    <label>Currency<select name="currency_code"><option value="USD" {% if values.currency_code == 'USD' %}selected{% endif %}>USD</option><option value="GBP" {% if values.currency_code == 'GBP' %}selected{% endif %}>GBP</option><option value="AUD" {% if values.currency_code == 'AUD' %}selected{% endif %}>AUD</option><option value="EUR" {% if values.currency_code == 'EUR' %}selected{% endif %}>EUR</option><option value="ILS" {% if values.currency_code == 'ILS' %}selected{% endif %}>ILS</option></select></label>
+    <label>Country code<input name="country_code" required minlength="2" maxlength="2" value="{{ values.country_code|default:'' }}" placeholder="US"></label>
+    <label>Region / state<input name="region" value="{{ values.region|default:'' }}"></label>
+    <label>City<input name="city" value="{{ values.city|default:'' }}"></label>
+    <label>Odometer km<input type="number" name="odometer_km" min="0" step="0.1" value="{{ values.odometer_km|default:'' }}"></label>
+    <button>Add purchase</button>
+</form>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'web/base.html' %}
+{% load market_format %}
+{% block title %}Compare · AutoAtlas{% endblock %}
+{% block content %}
+<section class="intro compact">
+    <p class="eyebrow">Price comparison</p>
+    <h1>Compare brands or individual cars across model years.</h1>
+    <p>Prices are normalized to USD and aggregated directly in SQLite. The chart uses model year, so all three datasets can participate even when a listing source has no transaction date.</p>
+</section>
+
+<div class="compare-switch"><a class="{% if kind == 'make' %}active{% endif %}" href="?kind=make">Manufacturers</a><a class="{% if kind == 'model' %}active{% endif %}" href="?kind=model">Car models</a></div>
+<form class="panel compare-form" method="get">
+    <input type="hidden" name="kind" value="{{ kind }}">
+    {% for slot in slots %}
+    <label>{{ slot.label }}
+        <select name="{{ slot.name }}" {% if slot.required %}required{% endif %}>
+            {% if not slot.required %}<option value="">None</option>{% endif %}
+            {% for item in options %}<option value="{{ item.value }}" {% if item.value == slot.selected %}selected{% endif %}>{{ item.label }}</option>{% endfor %}
+        </select>
+    </label>
+    {% endfor %}
+    <button>Compare</button>
+</form>
+
+<section class="panel">
+    <div class="panel-head"><div><h2>Average price by model year</h2><p>{{ selected_labels|join:" vs. " }}</p></div><span class="sql-tag">JOIN + GROUP BY</span></div>
+    <div class="chart large" data-chart="multi-line" data-source="comparison-data" data-x="year" data-y="avg_price_usd" data-series="entity" data-money="1"></div>
+    {{ comparison|json_script:"comparison-data" }}
+</section>
+{% endblock %}

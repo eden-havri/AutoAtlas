@@ -1,0 +1,4 @@
+e972f071511fb1c24ce4e6679076716716bb929b83a33c8a5bff3d701ec35f33  preprocess/raw/us_auction_car_prices.csv.gz
+9bb2176f74d8a1060aed2de4bd60ccc19fa6029621e51f7e3e0442ef2cc1dab3  preprocess/raw/uk_used_car.csv.gz
+7ac3cb5058d4262cf1e69094f9f5015566c0363ff09de5f5d03def6e821dd6f9  preprocess/raw/australia.csv.gz
+2b57644e3ceea3d9a9848466cf525bc012d25717aa50ce50a4d00e7f9e211d1e  data/autoatlas.sqlite3

@@ -1,0 +1,52 @@
+{% extends 'web/base.html' %}
+{% load market_format %}
+{% block title %}{{ profile.make }} {{ profile.model }} · AutoAtlas{% endblock %}
+{% block content %}
+{% if added %}<div class="notice success">Purchase added to SQLite and included in the analytics.</div>{% endif %}
+<section class="intro compact">
+    <p class="eyebrow">Vehicle analysis</p>
+    <h1>{{ profile.make }} {{ profile.model }}</h1>
+    <p>{{ profile.observations|intcomma }} observations · model years {{ profile.oldest_year }}–{{ profile.newest_year }}</p>
+</section>
+
+<section class="kpis three">
+    <div><span>Average price</span><strong>{{ profile.avg_price_usd|money }}</strong></div>
+    <div><span>Completed sales</span><strong>{{ profile.sales|intcomma }}</strong></div>
+    <div><span>Listings</span><strong>{{ profile.listings|intcomma }}</strong></div>
+</section>
+
+<section class="two-col">
+    <article class="panel">
+        <div class="panel-head"><div><h2>Comparable market estimate</h2><p>SQL median over comparable records.</p></div><span class="sql-tag">WINDOW</span></div>
+        <form class="inline-form" method="get">
+            <input type="hidden" name="make" value="{{ profile.make }}"><input type="hidden" name="model" value="{{ profile.model }}"><input type="hidden" name="alpha" value="{{ alpha }}">
+            <label>Year<input type="number" name="year" min="1886" max="2100" value="{{ selected_year|default:'' }}" placeholder="e.g. 2020"></label>
+            <label>Country<input name="country" maxlength="2" value="{{ selected_country|default:'' }}" placeholder="US"></label>
+            <button>Refine</button>
+        </form>
+        {% if estimate %}
+        <div class="estimate">{{ estimate.median_usd|money }}</div>
+        <p>{{ estimate.comparables|intcomma }} comparable rows · mean {{ estimate.mean_usd|money }} · range {{ estimate.min_usd|money }}–{{ estimate.max_usd|money }}</p>
+        {% else %}<p>No comparable records for this filter.</p>{% endif %}
+    </article>
+    <article class="panel">
+        <div class="panel-head"><div><h2>Price by model year</h2><p>Observed average normalized price.</p></div></div>
+        <div class="chart" data-chart="line" data-source="model-years" data-label="label" data-value="avg_price_usd" data-money="1"></div>
+        {{ year_curve|json_script:"model-years" }}
+    </article>
+</section>
+
+<section class="panel forecast-panel">
+    <div class="panel-head"><div><h2>Historical sales + EWMA forecast</h2><p>SQLite first aggregates completed sales by month; EWMA is then calculated on the small monthly series.</p></div><span class="sql-tag">SALE only</span></div>
+    <div class="alpha-control" data-alpha-control>
+        <label>EWMA α <input type="range" min="0" max="1" step="0.01" value="{{ alpha }}" data-alpha-range></label>
+        <input type="number" min="0" max="1" step="0.01" value="{{ alpha }}" data-alpha-number aria-label="EWMA alpha">
+        <span>0 = maximum smoothing · 1 = follow latest observation</span>
+    </div>
+    {% if forecast.available %}
+    <div class="chart large" data-chart="forecast-live" data-source="monthly-data" data-alpha="{{ alpha }}"></div>
+    {{ monthly|json_script:"monthly-data" }}
+    <div class="legend"><span>Monthly average</span><span>EWMA</span><span>Historical mean</span><span>Forecast</span><span>95% interval</span></div>
+    {% else %}<p>{{ forecast.reason }} Forecasting is intentionally limited to dated completed sales.</p>{% endif %}
+</section>
+{% endblock %}

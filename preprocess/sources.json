@@ -1,0 +1,35 @@
+[
+  {
+    "key": "us_auction",
+    "name": "Used Car Auction Prices",
+    "country_code": "US",
+    "event_kind": "SALE",
+    "currency_code": "USD",
+    "fx_to_usd": 1.0,
+    "raw_filename": "us_auction_car_prices.csv.gz",
+    "original_url": "https://www.kaggle.com/datasets/tunguz/used-car-auction-prices",
+    "download_url": "https://github.com/RadimasJr/Group-Project-Rakamin_Used-Car-Auction-Price-Supervised-Learning/raw/refs/heads/main/car_prices.csv"
+  },
+  {
+    "key": "uk_listings",
+    "name": "100,000 UK Used Cars",
+    "country_code": "GB",
+    "event_kind": "LISTING",
+    "currency_code": "GBP",
+    "fx_to_usd": 1.27,
+    "raw_filename": "uk_used_car.csv.gz",
+    "original_url": "https://www.kaggle.com/datasets/adityadesai13/used-car-dataset-ford-and-mercedes",
+    "download_url": "https://github.com/polaternez/predicting-used-car-price-UK/raw/refs/heads/master/data/uk_used_car.csv"
+  },
+  {
+    "key": "au_listings",
+    "name": "Australian Vehicle Prices",
+    "country_code": "AU",
+    "event_kind": "LISTING",
+    "currency_code": "AUD",
+    "fx_to_usd": 0.66,
+    "raw_filename": "australia.csv.gz",
+    "original_url": "https://www.kaggle.com/datasets/nelgiriyewithana/australian-vehicle-prices",
+    "download_url": "https://github.com/AidenPNguyen/Australian-Car-Price-Analysis/raw/refs/heads/main/finalized_data.csv"
+  }
+]

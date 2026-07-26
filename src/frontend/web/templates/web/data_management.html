@@ -1,0 +1,73 @@
+{% extends 'web/base.html' %}
+{% load market_format static %}
+{% block title %}Data management · AutoAtlas{% endblock %}
+{% block content %}
+<section class="intro compact">
+    <p class="eyebrow">Database design</p>
+    <h1>How the integrated SQLite database is structured and queried.</h1>
+    <p>This page documents the relational design, record semantics, ingestion quality, important SQL queries and the indexes chosen for those access patterns.</p>
+</section>
+
+<section class="panel">
+    <div class="panel-head"><div><h2>Full database UML / ER diagram</h2><p>The central <code>market_events</code> fact table references normalized source, vehicle and location dimensions. Ingestion tables are kept separate from analytical facts.</p></div></div>
+    <div class="uml-wrap"><img src="{% static 'web/db_uml.svg' %}" alt="AutoAtlas full SQLite database UML diagram"></div>
+</section>
+
+<section class="section-title"><h2>Tables and their content</h2><p>The schema is normalized to avoid repeating manufacturer, model, location and source metadata on every market record.</p></section>
+<div class="table-docs">
+{% for table in schema.tables %}
+<article class="panel table-doc">
+    <h3>{{ table.name }}</h3>
+    <p>{{ table.description }}</p>
+    <div class="column-list">
+        {% for column in table.columns %}<span><b>{{ column.name }}</b> <small>{{ column.type }}{% if column.pk %} · PK{% endif %}{% if column.notnull %} · NOT NULL{% endif %}</small></span>{% endfor %}
+    </div>
+</article>
+{% endfor %}
+</div>
+
+<section class="section-title"><h2>Record types</h2><p>The type is stored explicitly in <code>market_events.event_kind</code> and in source metadata.</p></section>
+<div class="three-col">
+{% for type in record_types %}
+<article class="panel"><h3>{{ type.name }}</h3><p>{{ type.meaning }}</p><p class="muted"><strong>Used for:</strong> {{ type.use }}</p></article>
+{% endfor %}
+</div>
+
+<section class="section-title"><h2>Interesting SQL queries</h2><p>These are the main queries that drive the visible analytics.</p></section>
+<div class="two-col">
+{% for query in query_docs %}
+<article class="panel query-doc"><span class="sql-tag">{{ query.where }}</span><h3>{{ query.title }}</h3><p><strong>What it does:</strong> {{ query.what }}</p><p><strong>Why it matters:</strong> {{ query.why }}</p><pre>{{ query.sql }}</pre></article>
+{% endfor %}
+</div>
+
+<section class="section-title"><h2>Indexes and why they exist</h2><p>The index set is intentionally small and tied to actual application queries rather than indexing every column.</p></section>
+<div class="index-docs">
+{% for name, definition, reason in index_docs %}
+<article class="panel index-doc"><h3>{{ name }}</h3><code>{{ definition }}</code><p>{{ reason }}</p></article>
+{% endfor %}
+</div>
+
+<section class="panel">
+    <div class="panel-head"><div><h2>Actual SQLite query plans</h2><p><code>EXPLAIN QUERY PLAN</code> output from representative application queries.</p></div><span class="sql-tag">EXPLAIN</span></div>
+    <div class="plan-grid">
+    {% for item in query_plans %}<div><h3>{{ item.title }}</h3><pre>{% for line in item.plan %}{{ line }}
+{% endfor %}</pre></div>{% endfor %}
+    </div>
+</section>
+
+<section class="section-title"><h2>Preprocessing audit</h2><p>The latest successful rebuild records cleaning outcomes per source.</p></section>
+<div class="three-col">
+{% for source in audit.sources %}
+<article class="panel audit"><h3>{{ source.name }}</h3>
+    <dl><div><dt>Rows seen</dt><dd>{{ source.metrics.rows_seen|intcomma }}</dd></div><div><dt>Loaded</dt><dd>{{ source.metrics.rows_loaded|intcomma }}</dd></div><div><dt>Malformed</dt><dd>{{ source.metrics.parser_rejected|intcomma }}</dd></div><div><dt>Invalid</dt><dd>{{ source.metrics.invalid_or_missing_required|intcomma }}</dd></div><div><dt>Duplicates</dt><dd>{{ source.metrics.duplicates_rejected|intcomma }}</dd></div></dl>
+</article>
+{% endfor %}
+</div>
+
+<section class="panel">
+    <div class="panel-head"><div><h2>Source provenance</h2><p>Imported sources remain distinguishable after integration.</p></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Source</th><th>Country</th><th>Type</th><th>Rows</th><th>Date coverage</th></tr></thead><tbody>
+    {% for source in sources %}<tr><td>{{ source.name }}</td><td>{{ source.country_code }}</td><td>{{ source.event_kind }}</td><td>{{ source.observations|intcomma }}</td><td>{% if source.first_date %}{{ source.first_date }} → {{ source.last_date }}{% else %}Undated listing snapshot{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+{% endblock %}
